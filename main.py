@@ -242,6 +242,13 @@ class VoegeliMonitor:
             else:
                 probability = self.model_fall.predict_proba([[luminosity]])[0, 1]
 
+            if luminosity > 200 and ir_filter_state == True:
+                self.send_tcp_rep("[REP] IR FILTER STATE: OFF")
+                turn_ir_filter_off()
+            if luminosity <= 200 and ir_filter_state == False:
+                self.send_tcp_rep("[REP] IR FILTER STATE: ON")
+                turn_ir_filter_on()
+
         probability = np.clip(probability, 0.01, 0.99)
 
         device_data = {
@@ -366,8 +373,10 @@ if __name__ == "__main__":
             logging.debug(f"[TCP] revived: {cmd}")
             cmd_string = cmd.decode("utf-8", errors="replace") if isinstance(cmd, bytes) else str(cmd)
 
+
             def send_ack(message: str):
                 voegeli_monitor.send_tcp_ack(message, response_queue=response_queue)
+
 
             if "[CMD] IR ON" in cmd_string:
                 turn_ir_on()
@@ -433,6 +442,7 @@ if __name__ == "__main__":
                 timestamp = bern_image_timestamp()
                 send_ack(f"[ACK] Live image capture started for {timestamp}")
 
+
                 def _background_save_image():
                     try:
                         live_photo = voegeli_monitor.save_and_upload_live_image(timestamp)
@@ -454,6 +464,7 @@ if __name__ == "__main__":
                     except Exception:
                         logging.exception("Failed to save and upload live image.")
                         voegeli_monitor.send_tcp_rep("[REP] Failed to save image: unexpected error")
+
 
                 threading.Thread(target=_background_save_image, daemon=True).start()
         except queue.Empty:
