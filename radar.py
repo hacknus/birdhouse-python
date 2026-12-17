@@ -358,41 +358,41 @@ class Radar:
 
         if current_time - last_email_time >= email_throttle_seconds:
             sent_count = 0
-            try:
-                csv_file = 'newsletter_subscribers.csv'
-                with open(csv_file, mode='r') as file:
-                    reader = csv.reader(file)
-                    subscribers = list(reader)
-                    for subscriber in subscribers:
-                        if not subscriber:
-                            continue
-                        email = subscriber[0].strip()
-                        if not email:
-                            continue
-
-                        encoded_email = encode_email(email)
-                        base_url = "https://voegeli.linusleo.synology.me"
-                        unsubscribe_link = f"{base_url}/unsubscribe/{encoded_email}/"
-                        email_body = (
-                            "Hoi Du!<br>"
-                            "I just came back and entered my birdhouse!<br>"
-                            f"Check me out at {base_url}<br>"
-                            "Best Regards, Your Vögeli<br><br>"
-                            f'<a href="{unsubscribe_link}">Unsubscribe</a>'
-                        )
-
-                        try:
-                            self.email_reporter.send_mail(
-                                email_body,
-                                subject="Vögeli Motion Alert",
-                                recipients=email,
-                                is_html=True,
-                            )
-                            sent_count += 1
-                        except Exception:
-                            logging.exception("Failed to send motion email to %s.", email)
-            except FileNotFoundError:
-                logging.info("No newsletter_subscribers.csv found, skipping motion email.")
+            # try:
+            #     csv_file = 'newsletter_subscribers.csv'
+            #     with open(csv_file, mode='r') as file:
+            #         reader = csv.reader(file)
+            #         subscribers = list(reader)
+            #         for subscriber in subscribers:
+            #             if not subscriber:
+            #                 continue
+            #             email = subscriber[0].strip()
+            #             if not email:
+            #                 continue
+            #
+            #             encoded_email = encode_email(email)
+            #             base_url = "https://voegeli.linusleo.synology.me"
+            #             unsubscribe_link = f"{base_url}/unsubscribe/{encoded_email}/"
+            #             email_body = (
+            #                 "Hoi Du!<br>"
+            #                 "I just came back and entered my birdhouse!<br>"
+            #                 f"Check me out at {base_url}<br>"
+            #                 "Best Regards, Your Vögeli<br><br>"
+            #                 f'<a href="{unsubscribe_link}">Unsubscribe</a>'
+            #             )
+            #
+            #             try:
+            #                 self.email_reporter.send_mail(
+            #                     email_body,
+            #                     subject="Vögeli Motion Alert",
+            #                     recipients=email,
+            #                     is_html=True,
+            #                 )
+            #                 sent_count += 1
+            #             except Exception:
+            #                 logging.exception("Failed to send motion email to %s.", email)
+            # except FileNotFoundError:
+            #     logging.info("No newsletter_subscribers.csv found, skipping motion email.")
 
             if sent_count > 0:
                 with open(file_path, "w") as f:
