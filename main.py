@@ -242,10 +242,10 @@ class VoegeliMonitor:
             else:
                 probability = self.model_fall.predict_proba([[luminosity]])[0, 1]
 
-            if luminosity > 2000 and ir_filter_state == True:
+            if luminosity > 2000 and get_ir_filter_state() == True:
                 self.send_tcp_rep("[REP] IR FILTER STATE: OFF")
                 turn_ir_filter_off()
-            if luminosity <= 2000 and ir_filter_state == False:
+            if luminosity <= 2000 and get_ir_filter_state() == False:
                 self.send_tcp_rep("[REP] IR FILTER STATE: ON")
                 turn_ir_filter_on()
 
