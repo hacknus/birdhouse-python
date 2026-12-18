@@ -43,9 +43,9 @@ def get_ir_led_state():
     return ir_led_state
 
 
-def turn_ir_filter_on():
+def turn_ir_filter_off():
     global ir_filter_state
-    ir_filter_state = True
+    ir_filter_state = False
     GPIO.output(IR_FILTER_A_PIN, GPIO.HIGH)
     GPIO.output(IR_FILTER_B_PIN, GPIO.LOW)
     time.sleep(0.2)
@@ -53,9 +53,9 @@ def turn_ir_filter_on():
     GPIO.output(IR_FILTER_B_PIN, GPIO.LOW)
 
 
-def turn_ir_filter_off():
+def turn_ir_filter_on():
     global ir_filter_state
-    ir_filter_state = False
+    ir_filter_state = True
     GPIO.output(IR_FILTER_A_PIN, GPIO.LOW)
     GPIO.output(IR_FILTER_B_PIN, GPIO.HIGH)
     time.sleep(0.2)
