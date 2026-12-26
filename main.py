@@ -82,8 +82,7 @@ class VoegeliMonitor:
         # Luminosity sensor
         self.luminosity_sensor = adafruit_tsl2561.TSL2561(i2c)
 
-        self.already_switched_on_today = False
-        self.already_switched_off_today = False
+        self.ir_filter_inhibitor = time.time()
 
         # motion sensor (A121 radar 60 GHz)
         self.radar = Radar(recorder=self.rtsp_recorder)
@@ -245,14 +244,14 @@ class VoegeliMonitor:
             else:
                 probability = self.model_fall.predict_proba([[luminosity]])[0, 1]
 
-            if luminosity > 3000 and get_ir_filter_state() == True and not self.already_switched_off_today:
-                self.send_tcp_rep("[REP] IR FILTER STATE: OFF")
-                turn_ir_filter_off()
-                self.already_switched_off_today = True
-            if luminosity <= 3000 and get_ir_filter_state() == False and not self.already_switched_on_today:
+            if luminosity > 3000 and get_ir_filter_state() == False and time.time() - self.ir_filter_inhibitor > 60 * 60:
                 self.send_tcp_rep("[REP] IR FILTER STATE: ON")
                 turn_ir_filter_on()
-                self.already_switched_on_today = True
+                self.ir_filter_inhibitor = time.time()
+            if luminosity <= 3000 and get_ir_filter_state() == True and time.time() - self.ir_filter_inhibitor > 60 * 60:
+                self.send_tcp_rep("[REP] IR FILTER STATE: OFF")
+                turn_ir_filter_off()
+                self.ir_filter_inhibitor = time.time()
 
         probability = np.clip(probability, 0.01, 0.99)
 
@@ -313,8 +312,6 @@ class VoegeliMonitor:
 
             if datetime.datetime.now().day != old_day:
                 # reset these at midnight.
-                self.already_switched_on_today = False
-                self.already_switched_off_today = False
                 old_day = datetime.datetime.now().day
 
             try:
