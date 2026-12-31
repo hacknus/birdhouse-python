@@ -417,7 +417,7 @@ class Radar:
             except Exception:
                 logging.exception("Failed to read latest luminosity for IR gating.")
 
-            if isinstance(latest_lux, (int, float)) and latest_lux > 2:
+            if isinstance(latest_lux, (int, float)) and latest_lux > 2000:
                 logging.info(
                     "Skipping IR for automated picture: luminosity %.2f lux > 2 lux.",
                     float(latest_lux),
